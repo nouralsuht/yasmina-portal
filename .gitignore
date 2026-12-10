@@ -1,0 +1,4 @@
+# Keep real environment files out of both applications.
+.env
+.env.*
+!.env.example
