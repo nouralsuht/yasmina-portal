@@ -1,0 +1,27 @@
+import axios from 'axios'
+
+export async function login(email, password) {
+  const response = await axios.post('/api/login', { email, password }, {
+    headers: { Accept: 'application/json' },
+  })
+
+  return response.data
+}
+export async function getCurrentUser(token) {
+  const response = await axios.get('/api/user', {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data
+}
+export async function logout(token) {
+  await axios.post('/api/logout', null, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
