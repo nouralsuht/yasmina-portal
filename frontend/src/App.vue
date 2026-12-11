@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { login, getCurrentUser ,logout } from './api.js'
+import PropertyPrices from './PropertyPrices.vue'
 
 const email = ref('')
 const password = ref('')
@@ -62,6 +63,7 @@ async function handleLogout() {
 <button v-if="currentUser" type="button" @click="handleLogout">
   Logout
 </button>
+<PropertyPrices v-if="currentUser" />
 <form v-if="!currentUser" @submit.prevent="handleLogin">
     <label for="email">Email</label>
     <input id="email" v-model="email" type="email" required />

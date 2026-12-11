@@ -25,3 +25,14 @@ export async function logout(token) {
     },
   })
 }
+export async function getPropertyPrices(costs, token) {
+  const response = await axios.get('/api/property/prices', {
+    params: costs,
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data.data
+}
