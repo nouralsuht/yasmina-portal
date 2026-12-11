@@ -20,3 +20,6 @@ Route::get('/property/address-from-short', [PropertyAddressController::class, 's
     ->middleware('auth:sanctum');
 Route::post('/policies', [PolicyController::class, 'store'])
     ->middleware('auth:sanctum');
+    Route::post('/policies/{yasminaPolicyId}/refresh-payment', [PolicyController::class, 'refreshPayment'])
+    ->whereNumber('yasminaPolicyId')
+    ->middleware('auth:sanctum');

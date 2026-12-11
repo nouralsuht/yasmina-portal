@@ -107,4 +107,13 @@ private function authenticatedRequest(string $method, string $path, array $optio
 
     return $response;
 }
+public function getPolicy(int $yasminaPolicyId): Response
+{
+    return $this->authenticatedRequest(
+        'GET',
+        "/api/v1/property/policies/{$yasminaPolicyId}",
+        []
+    );
+}
+
  }

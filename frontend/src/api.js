@@ -57,3 +57,17 @@ export async function createPolicy(payload, token) {
 
   return response.data.data;
 }
+export async function refreshPolicyPayment(yasminaPolicyId, token) {
+  const response = await axios.post(
+    `/api/policies/${yasminaPolicyId}/refresh-payment`,
+    null,
+    {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  )
+
+  return response.data.data
+}

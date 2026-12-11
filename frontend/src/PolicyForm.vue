@@ -273,6 +273,13 @@ function buildPolicyPayload() {
     <p v-if="issuedPolicy" role="status">
   Policy #{{ issuedPolicy.id }} created. Status: {{ issuedPolicy.status }}.
 </p>
+<a
+  v-if="issuedPolicy?.payment_link"
+  :href="issuedPolicy.payment_link"
+   rel="noopener noreferrer"
+>
+  Pay
+</a>
 <p v-if="fieldErrors['personal_details.email']" role="alert">
   {{ fieldErrors['personal_details.email'][0] }}
 </p>
