@@ -1,10 +1,7 @@
 <script setup>
 import { ref, reactive } from "vue";
-
-defineProps({
-  offer: { type: Object, required: true },
-  costs: { type: Object, required: true },
-});
+import { createPolicy, lookupPropertyAddress } from "./api.js";
+ 
 const address = reactive({
   street_name: "",
   district_name: "",
@@ -13,6 +10,10 @@ const address = reactive({
   unit_number: "",
   zip_code: "",
   additional_number: "",
+});
+const props = defineProps({
+  offer: { type: Object, required: true },
+  costs: { type: Object, required: true },
 });
 
 const customerName = ref("");
@@ -26,6 +27,99 @@ const customerIdNumber = ref("");
 const buildingAge = ref("");
 const buildingType = ref("");
 const buildingArea = ref("");
+const shortAddress = ref("");
+const addressError = ref("");
+const isLookingUp = ref(false);
+const iban = ref("");
+const startDate = ref("");
+const agreedToTerms = ref(false);
+const isSubmitting = ref(false);
+const submitError = ref("");
+const fieldErrors = ref({});
+const issuedPolicy = ref(null);
+
+async function handleIssuePolicy() {
+  if (isSubmitting.value || isLookingUp.value || issuedPolicy.value) return;
+
+  submitError.value = "";
+  fieldErrors.value = {};
+  isSubmitting.value = true;
+
+  try {
+    const token = sessionStorage.getItem("authToken");
+    const payload = buildPolicyPayload();
+
+    issuedPolicy.value = await createPolicy(payload, token);
+  } catch (error) {
+    const response = error.response;
+
+    if (response?.status === 422) {
+      fieldErrors.value = response.data.errors ?? {};
+    }
+
+    submitError.value = response?.data?.message ?? "Could not issue the policy.";
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+
+async function handleAddressLookup() {
+  addressError.value = "";
+
+  if (!shortAddress.value) {
+    addressError.value = "Enter a short address code.";
+    return;
+  }
+
+  isLookingUp.value = true;
+
+  try {
+    const token = sessionStorage.getItem("authToken");
+    const result = await lookupPropertyAddress(shortAddress.value, token);
+
+    Object.assign(address, result);
+  } catch (error) {
+    const status = error.response?.status;
+
+    if (status === 404) {
+      addressError.value = "Address not found. Enter it manually.";
+    } else if (status === 422) {
+      addressError.value = "Enter four letters followed by four digits.";
+    } else {
+      addressError.value = "Could not look up the address. Enter it manually.";
+    }
+  } finally {
+    isLookingUp.value = false;
+  }
+}
+function buildPolicyPayload() {
+  return {
+    insurance_provider: props.offer.provider,
+    ...props.costs,
+
+    personal_details: {
+      name: customerName.value,
+      name_ar: customerNameAr.value,
+      email: customerEmail.value,
+      phone_number: customerPhone.value,
+      birthdate: customerBirthdate.value,
+      gender: customerGender.value,
+      nationality: customerNationality.value.toUpperCase(),
+      nationality_id: customerIdNumber.value,
+    },
+
+    building_details: {
+      building_age: buildingAge.value,
+      building_type: buildingType.value,
+      apartment_size: buildingArea.value,
+    },
+
+    address: { ...address },
+    iban: iban.value.toUpperCase(),
+    start_date: startDate.value,
+    has_agreed_to_terms_and_conditions: agreedToTerms.value,
+  }
+}
 </script>
 
 <template>
@@ -37,12 +131,12 @@ const buildingArea = ref("");
     <p v-if="costs.property_cost">Property value: {{ costs.property_cost }}</p>
     <p v-if="costs.contents_cost">Contents value: {{ costs.contents_cost }}</p>
 
-    <form @submit.prevent>
+    <form @submit.prevent="handleIssuePolicy">
       <label for="customer-name">Full name</label>
-      <input id="customer-name" v-model="customerName" type="text" />
+      <input id="customer-name" v-model="customerName" type="text" required />
 
       <label for="customer-email">Email</label>
-      <input id="customer-email" v-model="customerEmail" type="email" />
+      <input id="customer-email" v-model="customerEmail" type="email"  required/>
       <label for="customer-name-ar">Full name in Arabic</label>
       <input id="customer-name-ar" v-model="customerNameAr" type="text" required />
 
@@ -114,6 +208,19 @@ const buildingArea = ref("");
       </fieldset>
       <fieldset>
         <legend>Property address</legend>
+        <label for="short-address">Short address code</label>
+        <input
+          id="short-address"
+          v-model.trim="shortAddress"
+          placeholder="RRRC7866"
+          :disabled="isLookingUp"
+        />
+
+        <button type="button" :disabled="isLookingUp" @click="handleAddressLookup">
+          {{ isLookingUp ? "Looking up…" : "Look up address" }}
+        </button>
+
+        <p v-if="addressError" role="alert">{{ addressError }}</p>
 
         <label for="street-name">Street name</label>
         <input id="street-name" v-model.trim="address.street_name" required />
@@ -136,6 +243,38 @@ const buildingArea = ref("");
         <label for="additional-number">Additional number</label>
         <input id="additional-number" v-model.trim="address.additional_number" required />
       </fieldset>
+      <fieldset>
+        <legend>Policy options</legend>
+
+        <label for="policy-iban">Saudi IBAN</label>
+        <input
+          id="policy-iban"
+          v-model.trim="iban"
+          type="text"
+          maxlength="24"
+          placeholder="SA…"
+          required
+        />
+
+        <label for="policy-start-date">Policy start date</label>
+        <input id="policy-start-date" v-model="startDate" type="date" required />
+
+        <label>
+          <input v-model="agreedToTerms" type="checkbox" required />
+          I agree to the terms and conditions.
+        </label>
+      </fieldset>
+      <button type="submit" :disabled="isSubmitting || isLookingUp || !!issuedPolicy">
+  {{ isSubmitting ? "Issuing…" : "Issue policy" }}
+</button>
+
+<p v-if="submitError" role="alert">{{ submitError }}</p>
     </form>
+    <p v-if="issuedPolicy" role="status">
+  Policy #{{ issuedPolicy.id }} created. Status: {{ issuedPolicy.status }}.
+</p>
+<p v-if="fieldErrors['personal_details.email']" role="alert">
+  {{ fieldErrors['personal_details.email'][0] }}
+</p>
   </section>
 </template>

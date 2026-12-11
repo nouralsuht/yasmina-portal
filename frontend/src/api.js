@@ -36,3 +36,24 @@ export async function getPropertyPrices(costs, token) {
 
   return response.data.data
 }
+export async function lookupPropertyAddress(shortCode, token) {
+  const response = await axios.get('/api/property/address-from-short', {
+    params: { short_address: shortCode },
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data.data
+}
+export async function createPolicy(payload, token) {
+  const response = await axios.post("/api/policies", payload, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data.data;
+}
