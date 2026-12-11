@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { getPropertyPrices } from './api.js'
+import PolicyForm from './PolicyForm.vue'
 
 const propertyCost = ref('')
 const contentsCost = ref('')
@@ -8,9 +9,11 @@ const offers = ref([])
 const errorMessage = ref('')
 const isLoading = ref(false)
 const selectedOffer = ref(null)
+const quotedCosts = ref(null)
 
 async function comparePrices() {
   selectedOffer.value = null
+  quotedCosts.value = null
   errorMessage.value = ''
   offers.value = []
 
@@ -34,6 +37,8 @@ async function comparePrices() {
 
   try {
     offers.value = await getPropertyPrices(costs, token)
+    quotedCosts.value = costs
+    
   } catch (error) {
     errorMessage.value = error.response?.data?.message ?? 'Could not load prices.'
   } finally {
@@ -80,8 +85,10 @@ async function comparePrices() {
   Select offer
 </button>
     </article>
-    <p v-if="selectedOffer">
-  Selected: {{ selectedOffer.name }} · {{ selectedOffer.price }}
-</p>
+     <PolicyForm
+  v-if="selectedOffer && quotedCosts"
+  :offer="selectedOffer"
+  :costs="quotedCosts"
+/>
   </section>
 </template>
