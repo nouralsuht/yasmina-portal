@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Services;
-
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -40,21 +40,15 @@ class YasminaClient
         }
         return $token;
     }
-    public function getPropertyPrices(array $costs): array
+ 
+ 
+public function getPropertyPrices(array $costs): array
 {
-    $request = Http::baseUrl(config('yasmina.base_url'))
-        ->acceptJson()
-        ->timeout(10);
-
-    $response = $request->withToken($this->requestToken())
-        ->get('/api/v1/property/prices', $costs);
-
-    if ($response->status() === 401) {
-        Cache::forget('yasmina.access_token');
-
-        $response = $request->withToken($this->requestToken())
-            ->get('/api/v1/property/prices', $costs);
-    }
+    $response = $this->authenticatedRequest(
+        'GET',
+        '/api/v1/property/prices',
+        ['query' => $costs]
+    );
 
     $prices = $response->json();
 
@@ -64,4 +58,53 @@ class YasminaClient
 
     return $prices;
 }
+
+public function getAddressByShortCode(string $shortCode): ?array
+{
+    $response = $this->authenticatedRequest(
+        'GET',
+        '/api/v1/property/address-from-short',
+        ['query' => ['short_address' => $shortCode]]
+    );
+
+    if (in_array($response->status(), [400, 404], true)) {
+        return null;
+    }
+
+    $address = $response->json();
+
+    if (!$response->successful() || !is_array($address)) {
+        throw new RuntimeException('Could not look up the address from Yasmina.');
+    }
+
+    return $address;
 }
+
+public function issuePolicy(array $payload): Response
+{
+    return $this->authenticatedRequest(
+        'POST',
+        '/api/v1/property/policies',
+        ['json' => $payload]
+    );
+}
+
+private function authenticatedRequest(string $method, string $path, array $options): Response
+{
+    $request = Http::baseUrl(config('yasmina.base_url'))
+        ->acceptJson()
+        ->timeout(10);
+
+    $response = $request->withToken($this->requestToken())
+        ->send($method, $path, $options);
+
+    if ($response->status() === 401) {
+        Cache::forget('yasmina.access_token');
+
+        $response = $request->withToken($this->requestToken())
+            ->send($method, $path, $options);
+    }
+
+    return $response;
+}
+ }
