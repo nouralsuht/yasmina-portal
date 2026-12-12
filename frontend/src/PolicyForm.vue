@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive } from "vue";
 import { createPolicy, lookupPropertyAddress } from "./api.js";
- 
+import FieldError from "./FieldError.vue";
 const address = reactive({
   street_name: "",
   district_name: "",
@@ -118,7 +118,7 @@ function buildPolicyPayload() {
     iban: iban.value.toUpperCase(),
     start_date: startDate.value,
     has_agreed_to_terms_and_conditions: agreedToTerms.value,
-  }
+  };
 }
 </script>
 
@@ -127,19 +127,23 @@ function buildPolicyPayload() {
     <h2>Policy details</h2>
 
     <p>Insurer: {{ offer.name }}</p>
+    <FieldError :messages="fieldErrors['insurance_provider']" />
     <p>Quoted price: {{ offer.price }}</p>
     <p v-if="costs.property_cost">Property value: {{ costs.property_cost }}</p>
+    <FieldError :messages="fieldErrors['property_cost']" />
     <p v-if="costs.contents_cost">Contents value: {{ costs.contents_cost }}</p>
+    <FieldError :messages="fieldErrors['contents_cost']" />
 
     <form @submit.prevent="handleIssuePolicy">
       <label for="customer-name">Full name</label>
       <input id="customer-name" v-model="customerName" type="text" required />
-
+      <FieldError :messages="fieldErrors['personal_details.name']" />
       <label for="customer-email">Email</label>
-      <input id="customer-email" v-model="customerEmail" type="email"  required/>
+      <input id="customer-email" v-model="customerEmail" type="email" required />
+      <FieldError :messages="fieldErrors['personal_details.email']" />
       <label for="customer-name-ar">Full name in Arabic</label>
       <input id="customer-name-ar" v-model="customerNameAr" type="text" required />
-
+      <FieldError :messages="fieldErrors['personal_details.name_ar']" />
       <label for="customer-phone">Phone number</label>
       <input
         id="customer-phone"
@@ -148,15 +152,18 @@ function buildPolicyPayload() {
         placeholder="+966512345678"
         required
       />
+      <FieldError :messages="fieldErrors['personal_details.phone_number']" />
 
       <label for="customer-birthdate">Date of birth</label>
       <input id="customer-birthdate" v-model="customerBirthdate" type="date" required />
+      <FieldError :messages="fieldErrors['personal_details.birthdate']" />
       <label for="customer-gender">Gender</label>
       <select id="customer-gender" v-model="customerGender" required>
         <option disabled value="">Select gender</option>
         <option value="M">Male</option>
         <option value="F">Female</option>
       </select>
+      <FieldError :messages="fieldErrors['personal_details.gender']" />
 
       <label for="customer-nationality">Nationality code</label>
       <input
@@ -166,6 +173,7 @@ function buildPolicyPayload() {
         placeholder="JO"
         required
       />
+      <FieldError :messages="fieldErrors['personal_details.nationality']" />
 
       <label for="customer-id-number">National ID, Iqama, or passport number</label>
       <input
@@ -175,6 +183,7 @@ function buildPolicyPayload() {
         maxlength="20"
         required
       />
+      <FieldError :messages="fieldErrors['personal_details.nationality_id']" />
       <fieldset>
         <legend>Building details</legend>
 
@@ -187,6 +196,7 @@ function buildPolicyPayload() {
           step="1"
           required
         />
+        <FieldError :messages="fieldErrors['building_details.building_age']" />
 
         <label for="building-type">Building type</label>
         <select id="building-type" v-model="buildingType" required>
@@ -195,7 +205,7 @@ function buildPolicyPayload() {
           <option value="villa">Villa</option>
           <option value="private_accommodation">Private accommodation</option>
         </select>
-
+        <FieldError :messages="fieldErrors['building_details.building_type']" />
         <label for="building-area">Floor area (m²)</label>
         <input
           id="building-area"
@@ -205,6 +215,7 @@ function buildPolicyPayload() {
           step="1"
           required
         />
+        <FieldError :messages="fieldErrors['building_details.apartment_size']" />
       </fieldset>
       <fieldset>
         <legend>Property address</legend>
@@ -224,24 +235,25 @@ function buildPolicyPayload() {
 
         <label for="street-name">Street name</label>
         <input id="street-name" v-model.trim="address.street_name" required />
-
+        <FieldError :messages="fieldErrors['address.street_name']" />
         <label for="district-name">District</label>
         <input id="district-name" v-model.trim="address.district_name" required />
-
+        <FieldError :messages="fieldErrors['address.district_name']" />
         <label for="city-name">City</label>
         <input id="city-name" v-model.trim="address.city_name" required />
-
+        <FieldError :messages="fieldErrors['address.city_name']" />
         <label for="building-number">Building number</label>
         <input id="building-number" v-model.trim="address.building_number" required />
-
+        <FieldError :messages="fieldErrors['address.building_number']" />
         <label for="unit-number">Unit number</label>
         <input id="unit-number" v-model.trim="address.unit_number" required />
-
+        <FieldError :messages="fieldErrors['address.unit_number']" />
         <label for="zip-code">Postal code</label>
         <input id="zip-code" v-model.trim="address.zip_code" required />
-
+        <FieldError :messages="fieldErrors['address.zip_code']" />
         <label for="additional-number">Additional number</label>
         <input id="additional-number" v-model.trim="address.additional_number" required />
+        <FieldError :messages="fieldErrors['address.additional_number']" />
       </fieldset>
       <fieldset>
         <legend>Policy options</legend>
@@ -256,32 +268,62 @@ function buildPolicyPayload() {
           required
         />
 
+        <FieldError :messages="fieldErrors['iban']" />
+
         <label for="policy-start-date">Policy start date</label>
         <input id="policy-start-date" v-model="startDate" type="date" required />
-
+        <FieldError :messages="fieldErrors['start_date']" />
         <label>
           <input v-model="agreedToTerms" type="checkbox" required />
           I agree to the terms and conditions.
         </label>
+        <FieldError :messages="fieldErrors['has_agreed_to_terms_and_conditions']" />
       </fieldset>
       <button type="submit" :disabled="isSubmitting || isLookingUp || !!issuedPolicy">
-  {{ isSubmitting ? "Issuing…" : "Issue policy" }}
-</button>
+        {{ isSubmitting ? "Issuing…" : "Issue policy" }}
+      </button>
 
-<p v-if="submitError" role="alert">{{ submitError }}</p>
+      <p v-if="submitError" role="alert">{{ submitError }}</p>
     </form>
     <p v-if="issuedPolicy" role="status">
-  Policy #{{ issuedPolicy.id }} created. Status: {{ issuedPolicy.status }}.
-</p>
-<a
-  v-if="issuedPolicy?.payment_link"
-  :href="issuedPolicy.payment_link"
-   rel="noopener noreferrer"
->
-  Pay
-</a>
-<p v-if="fieldErrors['personal_details.email']" role="alert">
-  {{ fieldErrors['personal_details.email'][0] }}
-</p>
+      Policy #{{ issuedPolicy.id }} created. Status: {{ issuedPolicy.status }}.
+    </p>
+    <a
+      v-if="issuedPolicy?.payment_link"
+      :href="issuedPolicy.payment_link"
+      rel="noopener noreferrer"
+    >
+      Pay
+    </a>
   </section>
 </template>
+<style scoped>
+form,
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+form {
+  max-width: 42rem;
+}
+
+fieldset {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+}
+
+input:not([type='checkbox']),
+select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+}
+
+button {
+  justify-self: start;
+  min-height: 2.5rem;
+}
+</style>

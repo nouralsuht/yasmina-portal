@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListPoliciesRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\StorePolicyRequest;
 use Illuminate\Http\JsonResponse;
@@ -62,29 +63,77 @@ class PolicyController extends Controller
         return (new PolicyResource($policy))->response()->setStatusCode(201);
     }
     public function refreshPayment(
-    Request $request,
-    int $yasminaPolicyId,
-    YasminaClient $yasmina
-): PolicyResource|JsonResponse {
-    $policy = Policy::where('yasmina_policy_id', $yasminaPolicyId)->firstOrFail();
-    $user = $request->user();
+        Request $request,
+        int $yasminaPolicyId,
+        YasminaClient $yasmina
+    ): PolicyResource|JsonResponse {
+        $policy = Policy::where('yasmina_policy_id', $yasminaPolicyId)->firstOrFail();
+        $user = $request->user();
 
-    abort_unless($user->role === 'manager' || $policy->agent_id == $user->id, 403);
+        abort_unless($user->role === 'manager' || $policy->agent_id == $user->id, 403);
 
-    try {
-        $response = $yasmina->getPolicy($yasminaPolicyId);
-    } catch (ConnectionException) {
-        return response()->json(['message' => 'Could not reach Yasmina.'], 502);
+        try {
+            $response = $yasmina->getPolicy($yasminaPolicyId);
+        } catch (ConnectionException) {
+            return response()->json(['message' => 'Could not reach Yasmina.'], 502);
+        }
+
+        if ($response->failed()) {
+            return response()->json(['message' => 'Could not verify payment.'], 502);
+        }
+
+        $policy->update([
+            'status' => $response->json('data.status') === 1
+                ? 'paid'
+                : $policy->status,
+            'policy_url' => $response->json('data.policy_url') ?? $policy->policy_url,
+            'invoice_url' => $response->json('data.invoice_url') ?? $policy->invoice_url,
+        ]);
+
+        return new PolicyResource($policy);
     }
+    public function index(ListPoliciesRequest $request)
+    {
+        $user = $request->user();
+        $filters = $request->validated();
+        $query = Policy::query();
 
-    if ($response->failed()) {
-        return response()->json(['message' => 'Could not verify payment.'], 502);
+        if ($user->role === 'agent') {
+            $query->where('agent_id', $user->id);
+        } elseif (isset($filters['agent_id'])) {
+            $query->where('agent_id', $filters['agent_id']);
+        }
+
+        if (isset($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (isset($filters['search'])) {
+            $search = $filters['search'];
+
+            $query->where(function ($matches) use ($search) {
+$matches->where('customer_name', 'like', "%{$search}%")
+    ->orWhere('customer_nationality_id', $search);
+                if (ctype_digit($search)) {
+                    $matches->orWhere('id', $search);
+                }
+            });
+        }
+
+        return PolicyResource::collection(
+            $query->orderByDesc('id')->paginate(10)->withQueryString()
+        );
     }
+    public function show(Request $request, Policy $policy): PolicyResource
+    {
+        $user = $request->user();
 
-   if ($response->json('data.status') === 1) {
-    $policy->update(['status' => 'paid']);
-}
+        abort_unless(
+            $user->role === 'manager'
+                || ($user->role === 'agent' && (int) $policy->agent_id === (int) $user->id),
+            403
+        );
 
-    return new PolicyResource($policy);
-}
+        return new PolicyResource($policy);
+    }
 }

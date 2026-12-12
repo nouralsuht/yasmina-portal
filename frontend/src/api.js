@@ -71,3 +71,34 @@ export async function refreshPolicyPayment(yasminaPolicyId, token) {
 
   return response.data.data
 }
+export async function getPolicies(params, token) {
+  const response = await axios.get('/api/policies', {
+    params,
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data
+}
+export async function getPolicy(id, token) {
+  const response = await axios.get(`/api/policies/${id}`, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data.data
+}
+export async function getPolicyReport(token) {
+  const response = await axios.get('/api/reports/policies', {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  return response.data.data
+}

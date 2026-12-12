@@ -1,44 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { login, getCurrentUser ,logout } from './api.js'
- 
-const email = ref('')
-const password = ref('')
+import { provide, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { logout } from './api.js'
+import { currentUser } from './auth.js'
+
+const router = useRouter()
 const message = ref('')
-const currentUser = ref(null)
-onMounted(async () => {
-  const token = sessionStorage.getItem('authToken')
 
-  if (!token) return
+provide('currentUser', currentUser)
 
-  try {
-    const user = await getCurrentUser(token)
-    currentUser.value = user
-    message.value = `Welcome back, ${user.name}`
-  } catch (error) {
-    if (error.response?.status === 401) {
-      sessionStorage.removeItem('authToken')
-      message.value = 'Please sign in again.'
-    } else {
-      message.value = 'Could not load your account.'
-    }
-  }
-})
-
-async function handleLogin() {
-  message.value = ''
-
-  try {
-    const data = await login(email.value, password.value)
-    sessionStorage.setItem('authToken', data.token)
-    currentUser.value = await getCurrentUser(data.token)
-    message.value = `Signed in as ${data.role}`
-  } catch (error) {
-    message.value = error.response?.data?.message ?? 'Sign in failed.'
-  }
-}
 async function handleLogout() {
   const token = sessionStorage.getItem('authToken')
+  message.value = ''
 
   try {
     await logout(token)
@@ -51,27 +24,22 @@ async function handleLogout() {
 
   sessionStorage.removeItem('authToken')
   currentUser.value = null
-  password.value = ''
-  message.value = ''
+  await router.replace('/login')
 }
 </script>
 
 <template>
-<h1 v-if="currentUser">Welcome, {{ currentUser.name }}</h1>
-<h1 v-else>Sign in</h1>
-<button v-if="currentUser" type="button" @click="handleLogout">
-  Logout
-</button>
-<RouterView v-if="currentUser" />
-<form v-if="!currentUser" @submit.prevent="handleLogin">
-    <label for="email">Email</label>
-    <input id="email" v-model="email" type="email" required />
+  <h1 v-if="currentUser">Welcome, {{ currentUser.name }}</h1>
 
-    <label for="password">Password</label>
-    <input id="password" v-model="password" type="password" required />
+  <nav v-if="currentUser" aria-label="Portal navigation" class="portal-nav">
+    <RouterLink to="/">Compare prices</RouterLink>
+    <RouterLink to="/policies">Policies</RouterLink>
+    <RouterLink v-if="currentUser.role === 'manager'" to="/reports">
+      Reports
+    </RouterLink>
+    <button type="button" @click="handleLogout">Logout</button>
+  </nav>
 
-    <button type="submit">Sign in</button>
-  </form>
-
-  <p v-if="message">{{ message }}</p>
+  <p v-if="message" role="alert">{{ message }}</p>
+  <RouterView />
 </template>

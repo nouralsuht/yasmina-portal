@@ -48,10 +48,10 @@ async function comparePrices() {
 </script>
 
 <template>
-  <section>
+  <section  class="page-panel">
     <h2>Compare property insurance prices</h2>
 
-    <form @submit.prevent="comparePrices">
+    <form @submit.prevent="comparePrices" class="stacked-form">
       <label for="property-cost">Property value</label>
       <input id="property-cost" v-model.number="propertyCost"
         type="number" min="0.01" step="0.01" />
@@ -66,8 +66,8 @@ async function comparePrices() {
     </form>
 
     <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-
-    <article v-for="offer in offers" :key="offer.provider">
+<div class="offer-grid" v-if="offers.length">
+    <article v-for="offer in offers" :key="offer.provider" >
       <img :src="offer.logo" :alt="offer.name" width="80" />
       <h3>{{ offer.name }}</h3>
       <p>Price: {{ offer.price }}</p>
@@ -85,6 +85,7 @@ async function comparePrices() {
   Select offer
 </button>
     </article>
+    </div>
      <PolicyForm
   v-if="selectedOffer && quotedCosts"
   :offer="selectedOffer"
