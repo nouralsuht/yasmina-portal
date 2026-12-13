@@ -25,7 +25,9 @@ class PolicyController extends Controller
         try {
             $response = $yasmina->issuePolicy($data);
         } catch (ConnectionException | RuntimeException $exception) {
-            abort(502, 'Could not connect to Yasmina.');
+            return response()->json([
+                'message' => 'Could not connect to Yasmina.'
+            ], 502);
         }
 
         if ($response->status() === 422) {
@@ -35,15 +37,17 @@ class PolicyController extends Controller
             ], 422);
         }
 
-        abort_unless($response->successful(), 502, 'Could not issue the policy.');
+        if (! $response->successful()) {
+            return response()->json(['message' => 'Could not issue the policy.'], 502);
+        }
 
         $issuedPolicy = $response->json();
 
-        abort_unless(
-            isset($issuedPolicy['id'], $issuedPolicy['price']),
-            502,
-            'Yasmina returned an incomplete policy response.'
-        );
+        if (!isset($issuedPolicy['id'], $issuedPolicy['price'])) {
+            return response()->json([
+                'message' => 'Yasmina returned an incomplete policy response.'
+            ], 502);
+        }
 
         $policy = Policy::create([
             'agent_id' => $request->user()->id,
@@ -76,7 +80,7 @@ class PolicyController extends Controller
 
         try {
             $response = $yasmina->getPolicy($yasminaPolicyId);
-        } catch (ConnectionException) {
+        } catch (ConnectionException | RuntimeException $e) {
             return response()->json(['message' => 'Could not reach Yasmina.'], 502);
         }
 
@@ -114,8 +118,8 @@ class PolicyController extends Controller
             $search = $filters['search'];
 
             $query->where(function ($matches) use ($search) {
-$matches->where('customer_name', 'like', "%{$search}%")
-    ->orWhere('customer_nationality_id', $search);
+                $matches->where('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_nationality_id', $search);
                 if (ctype_digit($search)) {
                     $matches->orWhere('id', $search);
                 }

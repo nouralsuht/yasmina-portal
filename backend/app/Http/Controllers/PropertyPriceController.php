@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PropertyPricesRequest;
 use App\Services\YasminaClient;
 use App\Http\Resources\PropertyPriceResource;
-use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
+use RuntimeException;
 
 class PropertyPriceController extends Controller
 {
@@ -17,8 +18,13 @@ class PropertyPriceController extends Controller
             fn($value) => $value !== null //keep this value if it isn't null.”
         );
 
-        $prices = $yasmina->getPropertyPrices($costs); //Fetch the offers
-
+        try {
+            $prices = $yasmina->getPropertyPrices($costs);
+        } catch (ConnectionException | RuntimeException $e) {
+            return response()->json([
+                'message' => 'Could not load prices. Please try again.'
+            ], 502);
+        }
         $offers = collect($prices)
             ->map(fn($offer, $provider) => array_merge($offer, ['provider' => $provider]))
             ->sortBy('price', SORT_NUMERIC)
