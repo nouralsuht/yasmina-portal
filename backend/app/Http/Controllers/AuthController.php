@@ -17,6 +17,7 @@ class AuthController extends Controller
                 'password' => ['required', 'string']
             ]
         );
+        
         $user = User::where('email', $data['email'])->first();
         if ($user === null) {
             return response()->json(['message' => 'Invalid email or password.'], 401);
@@ -26,16 +27,16 @@ class AuthController extends Controller
         }
         $token = $user->createToken('yasmina-portal')->plainTextToken;
         return response()->json([
-            'token'=>$token,
-            'role'=>$user->role,
+            'token' => $token,
+            'role' => $user->role,
         ]);
     }
     public function logout(Request $request)
-{
-    $user = $request->user();
-    $token = $user->currentAccessToken();
-    $token->delete();
+    {
+        $user = $request->user();
+        $token = $user->currentAccessToken();
+        $token->delete();
 
-    return response()->noContent();
-}
+        return response()->noContent();
+    }
 }

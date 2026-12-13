@@ -23,23 +23,23 @@ const router = createRouter({
     ],
 })
 router.beforeEach(async (to) => {
-    if (to.name === 'login') return
+  if (to.name === 'login') {
+    return true
+  }
 
-    let user
+  const user = await restoreUser().catch(() => null)
 
-    try {
-        user = await restoreUser()
-    } catch {
-        return { name: 'login', query: { redirect: to.fullPath } }
+  if (!user) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
     }
+  }
 
-    if (!user) {
-        return { name: 'login', query: { redirect: to.fullPath } }
-    }
+  if (to.meta.managerOnly && user.role !== 'manager') {
+    return '/policies'
+  }
 
-    if (to.meta.managerOnly && user.role !== 'manager') {
-        return '/policies'
-    }
+  return true
 })
-
 createApp(App).use(router).mount('#app')

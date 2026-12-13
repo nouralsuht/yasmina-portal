@@ -10,6 +10,8 @@ use App\Models\Policy;
 use App\Services\YasminaClient;
 use Illuminate\Http\Client\ConnectionException;
 use App\Http\Resources\PolicyResource;
+use App\Http\Resources\PolicyDetailsResource;
+
 use RuntimeException;
 
 class PolicyController extends Controller
@@ -124,7 +126,7 @@ $matches->where('customer_name', 'like', "%{$search}%")
             $query->orderByDesc('id')->paginate(10)->withQueryString()
         );
     }
-    public function show(Request $request, Policy $policy): PolicyResource
+    public function show(Request $request, Policy $policy): PolicyDetailsResource
     {
         $user = $request->user();
 
@@ -134,6 +136,6 @@ $matches->where('customer_name', 'like', "%{$search}%")
             403
         );
 
-        return new PolicyResource($policy);
+        return new PolicyDetailsResource($policy);
     }
 }

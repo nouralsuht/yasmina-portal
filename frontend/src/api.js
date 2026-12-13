@@ -102,3 +102,11 @@ export async function getPolicyReport(token) {
 
   return response.data.data
 }
+export async function logins(email, password)
+{
+    const response =await axios.post('/api/login',{email,password},
+        {headers:{Accept:'application/json'},
+    } )
+    return response.data;
+}
+  
