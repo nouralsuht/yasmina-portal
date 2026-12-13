@@ -8,6 +8,22 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: portal_ci
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: portal_ci
+          MYSQL_DATABASE: yasmina_portal
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     defaults:
       run:
         working-directory: backend
@@ -16,7 +32,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_sqlite, mbstring
+          extensions: pdo_mysql, mbstring
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: php setup.php
