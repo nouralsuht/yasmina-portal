@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 204" width="960" height="204" role="img" aria-labelledby="title">
+  <title id="title">Yasmina Property Insurance Portal</title>
+  <defs>
+    <linearGradient id="sky">
+      <stop stop-color="#0f2744"/>
+      <stop offset=".56" stop-color="#10354b"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <clipPath id="panel"><rect width="960" height="204" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="960" height="204" fill="url(#sky)"/>
+    <circle cx="858" cy="75" r="49" fill="#99f6e4" opacity=".23"/>
+    <path fill="#0f2744" opacity=".48" d="M586 204v-37l83-64 84 64v37zm240 0v-69l88-65 88 65v69z"/>
+    <g stroke="#a4f4e4" stroke-width="3" stroke-linejoin="round" fill="none">
+      <path fill="#115e59" d="M697 207V112l88-68 88 68v95"/>
+      <path d="M676 128 785 44l109 84M737 204v-66h34v66m34-66h35v35h-35zm0 17h35m-18-17v35"/>
+    </g>
+    <rect x="44" y="40" width="46" height="46" rx="13" fill="#0f766e"/>
+    <path transform="translate(52 47) scale(1.25)" d="M2 11 12 3l10 8M5 9v11h14V9M9 14l2 2 4-4" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <g font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+      <text x="105" y="72" font-size="25" letter-spacing="3" fill="#99f6e4">YASMINA</text>
+      <text x="42" y="149" font-size="44" letter-spacing="-1.2" fill="white">Property Insurance Portal</text>
+    </g>
+  </g>
+</svg>
