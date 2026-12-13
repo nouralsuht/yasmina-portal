@@ -285,16 +285,21 @@ function buildPolicyPayload() {
 
       <p v-if="submitError" role="alert">{{ submitError }}</p>
     </form>
-    <p v-if="issuedPolicy" role="status">
-      Policy #{{ issuedPolicy.id }} created. Status: {{ issuedPolicy.status }}.
-    </p>
-    <a
-      v-if="issuedPolicy?.payment_link"
-      :href="issuedPolicy.payment_link"
-      rel="noopener noreferrer"
-    >
-      Pay
-    </a>
+     <div v-if="issuedPolicy" class="policy-summary">
+  <h3>Policy Summary</h3>
+
+  <p>Policy Number: {{ issuedPolicy.id }}</p>
+  <p>Insurer: {{ offer.name }}</p>
+  <p>Final Price: {{ issuedPolicy.price }} SAR</p>
+  <p>Status: {{ issuedPolicy.status }}</p>
+
+  <a
+    v-if="issuedPolicy.payment_link"
+    :href="issuedPolicy.payment_link"
+  >
+    Pay Now
+  </a>
+</div>
   </section>
 </template>
 
@@ -345,5 +350,20 @@ select {
 button {
   justify-self: start;
   min-height: 2.5rem;
+}
+.policy-summary {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.policy-summary a {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #2563eb;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
 }
 </style>
