@@ -3,32 +3,57 @@ import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { refreshPolicyPayment } from './api.js'
 
-const route = useRoute()
-const message = ref('Checking payment…')
+const policyId = useRoute().query.yasmina_policy_id
+const validId = typeof policyId === 'string' && /^[1-9]\d*$/.test(policyId)
+const policy = ref(null)
+const errorMessage = ref('')
+const checking = ref(false)
 
-onMounted(async () => {
-  const policyId = route.query.yasmina_policy_id
-
-  if (typeof policyId !== 'string' || !/^[1-9]\d*$/.test(policyId)) {
-    message.value = 'The return link is missing a valid policy number.'
+async function checkPayment() {
+  if (!validId) {
+    errorMessage.value = 'The return link is missing a valid policy number.'
     return
   }
 
+  checking.value = true
+  errorMessage.value = ''
   try {
     const token = sessionStorage.getItem('authToken')
-    const policy = await refreshPolicyPayment(policyId, token)
-
-    message.value = policy.status === 'paid'
-      ? `Payment confirmed for policy #${policy.id}.`
-      : `Payment is still pending for policy #${policy.id}.`
+    policy.value = await refreshPolicyPayment(policyId, token)
   } catch (error) {
-    message.value = error.response?.data?.message ?? 'Could not verify payment.'
+    errorMessage.value = error.response?.data?.message ?? 'Could not verify payment.'
+  } finally {
+    checking.value = false
   }
-})
+}
+
+onMounted(checkPayment)
 </script>
 
 <template>
-  <h2>Payment status</h2>
-  <p role="status">{{ message }}</p>
-  <RouterLink to="/">Back to portal</RouterLink>
+  <section class="page-panel payment-result">
+    <div role="status">
+      <h2 v-if="checking">Checking payment…</h2>
+      <template v-else-if="errorMessage">
+        <h2>Payment not verified</h2>
+        <p>{{ errorMessage }}</p>
+      </template>
+      <template v-else-if="policy?.status === 'paid'">
+        <span class="payment-check" aria-hidden="true">✓</span>
+        <h2>Payment successful</h2>
+        <p>Payment confirmed for <strong>policy #{{ policy.id }}</strong>.</p>
+      </template>
+      <template v-else-if="policy">
+        <h2>Payment pending</h2>
+        <p>Payment for policy #{{ policy.id }} is still pending.</p>
+      </template>
+    </div>
+    <button v-if="validId && !checking && policy?.status !== 'paid'" @click="checkPayment">
+      Check again
+    </button>
+    <RouterLink v-if="policy" class="payment-details" :to="'/policies/' + policy.id">
+      View policy details
+    </RouterLink>
+    <RouterLink to="/">Back to portal</RouterLink>
+  </section>
 </template>

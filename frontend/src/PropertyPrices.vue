@@ -1,18 +1,25 @@
 <script setup>
 import { ref } from 'vue'
 import { getPropertyPrices } from './api.js'
-import PolicyForm from './PolicyForm.vue'
+import { useRouter } from 'vue-router'
+import { getQuote, saveQuote } from './quote.js'
 
-const propertyCost = ref('')
-const contentsCost = ref('')
-const offers = ref([])
+const router = useRouter()
+const quote = getQuote()
+const propertyCost = ref(quote?.costs.property_cost ?? '')
+const contentsCost = ref(quote?.costs.contents_cost ?? '')
+const offers = ref(quote?.offers ?? [])
 const errorMessage = ref('')
 const isLoading = ref(false)
-const selectedOffer = ref(null)
-const quotedCosts = ref(null)
+const quotedCosts = ref(quote?.costs ?? null)
+
+function selectOffer(offer) {
+  saveQuote(quotedCosts.value, offers.value, offer)
+  router.push('/policies/create')
+}
 
 async function comparePrices() {
-  selectedOffer.value = null
+  sessionStorage.removeItem('quote')
   quotedCosts.value = null
   errorMessage.value = ''
   offers.value = []
@@ -81,15 +88,8 @@ async function comparePrices() {
       <ul>
         <li v-for="benefit in offer.benefits" :key="benefit">{{ benefit }}</li>
       </ul>
-      <button type="button" @click="selectedOffer = offer">
-  Select offer
-</button>
+      <button type="button" @click="selectOffer(offer)">Select offer</button>
     </article>
     </div>
-     <PolicyForm
-  v-if="selectedOffer && quotedCosts"
-  :offer="selectedOffer"
-  :costs="quotedCosts"
-/>
   </section>
 </template>
