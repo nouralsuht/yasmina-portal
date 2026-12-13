@@ -1,8 +1,14 @@
+/* General Styles */
+
 :root {
-  font-family: system-ui, sans-serif;
+  --navy: #0f2744;
+  --teal: #0f766e;
+  --teal-dark: #115e59;
+  font-family: "Segoe UI", Arial, sans-serif;
   line-height: 1.5;
-  color: #18243a;
-  background: #f4f6fa;
+  color: #1e293b;
+  background: #f5f7fa;
+  --home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 11 12 3l10 8M5 9v11h14V9M9 14l2 2 4-4'/%3E%3C/svg%3E");
 }
 
 * {
@@ -11,24 +17,60 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(155deg, #d8f3ee, transparent 32rem);
 }
 
 #app {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 4vw, 2rem);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px;
 }
 
-h1,
-h2,
-h3 {
-  line-height: 1.2;
+h1, h2, h3 {
+  color: var(--navy);
+  line-height: 1.3;
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+#app > h1,
+.sign-in-panel h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#app > h1::before,
+.sign-in-panel h1::before {
+  content: "";
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--teal) var(--home-icon) center / 65% no-repeat;
+}
+
+h2 {
+  font-size: 22px;
+  margin-bottom: 24px;
 }
 
 a {
-  color: #1746a2;
+  color: var(--teal);
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Buttons */
 
 button,
 input,
@@ -37,106 +79,511 @@ select {
 }
 
 button {
-  min-height: 2.5rem;
-  padding: 0.5rem 0.85rem;
-  border: 0;
-  border-radius: 0.4rem;
-  background: #1746a2;
+  background: var(--teal);
   color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: var(--teal-dark);
 }
 
 button:disabled {
-  opacity: 0.55;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-input:not([type='checkbox']),
+/* Form Fields */
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+input:not([type="checkbox"]),
 select {
-  min-height: 2.5rem;
-  max-width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #8793a7;
-  border-radius: 0.4rem;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
   background: white;
+  color: #1e293b;
 }
 
-[role='alert'] {
-  color: #a11212;
+input:focus,
+select:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-color: var(--teal);
 }
+
+[role="alert"] {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+/* Navigation */
 
 .portal-nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  margin-block-end: 1rem;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--navy);
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-bottom: 24px;
+  border: 1px solid var(--navy);
+  border-radius: 14px;
+}
+
+.portal-nav a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: #e5edf6;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.portal-nav a:hover {
+  background: #234460;
 }
 
 .portal-nav .router-link-exact-active {
-  font-weight: 700;
+  background: var(--teal);
+  color: white;
 }
 
-.page-panel,
-.offer-grid > article {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid #d5dce8;
-  border-radius: 0.75rem;
+.portal-nav > button {
+  margin-left: auto;
+  padding: 10px 14px;
+  background: transparent;
+  color: #fecaca;
+}
+
+.portal-nav > button:hover {
+  background: #593342;
+}
+
+/* Main Panels */
+
+.page-panel {
   background: white;
+  padding: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 39, 68, 0.05);
+}
+
+/* Login */
+
+#app:has(> .sign-in-panel) {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
 }
 
 .sign-in-panel {
-  max-width: 26rem;
-  margin: 8vh auto 0;
+  width: min(100%, 420px);
+  padding: clamp(22px, 5vw, 36px);
+  box-shadow: 0 18px 50px rgba(15, 39, 68, 0.1);
 }
+
+.sign-in-panel h1 {
+  flex-direction: column;
+  margin-bottom: 26px;
+}
+
+.sign-in-panel button {
+  width: 100%;
+}
+
+/* Forms */
 
 .stacked-form {
   display: grid;
-  gap: 0.5rem;
-  max-width: 26rem;
+  gap: 8px 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stacked-form input + label {
+  margin-top: 8px;
 }
 
 .stacked-form button {
-  justify-self: start;
-  margin-top: 0.5rem;
+  margin-top: 10px;
 }
+
+/* Keep the price labels above their respective inputs. */
+@media (min-width: 560px) {
+  .stacked-form:has(#property-cost) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stacked-form label[for="contents-cost"] {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+
+  .stacked-form #property-cost {
+    grid-area: 2 / 1;
+  }
+
+  .stacked-form #contents-cost {
+    grid-area: 2 / 2;
+  }
+
+  .stacked-form:has(#property-cost) button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 880px) {
+  .stacked-form:has(#property-cost) {
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .stacked-form:has(#property-cost) button {
+    grid-area: 2 / 3;
+    margin: 0;
+  }
+}
+
+/* Insurance Offers */
 
 .offer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin-block: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+  margin: 30px 0;
 }
 
 .offer-grid > article {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.offer-grid > article:hover {
+  border-color: var(--teal);
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.1);
 }
 
 .offer-grid img {
-  display: block;
-  width: 5rem;
-  height: 2.5rem;
+  width: 100px;
+  height: 50px;
   object-fit: contain;
   object-position: left;
+  margin-bottom: 16px;
 }
+
+.offer-grid p {
+  margin: 6px 0;
+}
+
+.offer-grid article:first-child {
+  border-color: #0d9488;
+  background: linear-gradient(#e6faf5, white 55%);
+}
+
+.offer-grid article p:first-of-type {
+  color: var(--teal-dark);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.offer-grid ul {
+  padding-left: 20px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.offer-grid li {
+  margin-bottom: 8px;
+}
+
+.offer-grid button {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* Manager Report */
 
 .report-totals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .report-totals > div {
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #edf2fb;
+  padding: 22px;
+  background: #eefaf8;
+  border: 1px solid #cbe9e4;
+  border-radius: 12px;
+}
+
+.report-totals dt {
+  color: #475569;
+  font-size: 14px;
 }
 
 .report-totals dd {
-  margin: 0.25rem 0 0;
-  font-size: 1.5rem;
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  #app {
+    padding: 16px;
+  }
+
+  .page-panel {
+    padding: 20px;
+  }
+
+  .portal-nav {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .portal-nav a {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+
+  h1 {
+    font-size: 22px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+}
+
+@media (max-width: 440px) {
+  .portal-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: center;
+  }
+
+  .portal-nav > button {
+    margin: 0;
+  }
+
+  .portal-nav > button:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Payment link in the policy summary */
+#app .policy-summary a {
+  background-color: var(--teal);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+#app .policy-summary a:hover {
+  background-color: var(--teal-dark);
+}
+
+/* Policy details */
+.page-panel:has(> .policy-heading) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-panel:has(> .policy-heading) > :is(a, [role], header, section, ul) {
+  grid-column: 1 / -1;
+}
+
+.page-panel:has(> .policy-heading) > a {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page-panel:has(> .policy-heading) > a::before {
+  content: "← ";
+}
+
+.page-panel > .policy-heading {
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, var(--navy), #12505a);
+}
+
+.page-panel .policy-heading h2 {
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.policy-heading .policy-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 7px;
+}
+
+.policy-heading ~ p {
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid #e4ecef;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+/* The status is already shown in the header badge. */
+.policy-heading + p + p + p {
+  display: none;
+}
+
+.policy-heading + p + p + p + p {
+  color: var(--teal-dark);
   font-weight: 700;
 }
-.portal-nav > button {
-  margin-inline-start: auto;
+
+.page-panel > section.policy-group {
+  margin: 20px 0 0;
+  padding: 0;
+  background: white;
+  border-color: #dbe5e9;
+}
+
+.page-panel .policy-group h3 {
+  margin: 0;
+  padding: 12px 18px;
+  background: #edf7f6;
+  color: var(--teal-dark);
+  border-radius: 11px 11px 0 0;
+  font-size: 17px;
+}
+
+.policy-group .policy-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 18px 24px;
+  padding: 18px;
+  margin: 0;
+}
+
+.policy-group .policy-fields > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  align-content: start;
+  padding: 0;
+  border: 0;
+}
+
+.policy-group .policy-fields dt {
+  color: #526679;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.policy-group .policy-fields dd {
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.policy-heading ~ button {
+  margin-top: 20px;
+  justify-self: start;
+}
+
+.policy-heading ~ ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.policy-heading ~ ul a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.policy-heading ~ ul a:hover {
+  background: #edf7f6;
+}
+
+@media (max-width: 620px) {
+  .page-panel:has(> .policy-heading) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Payment return */
+.payment-result {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 480px;
+  margin: 7vh auto;
+  text-align: center;
+}
+
+.payment-check {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 50%;
+  font-size: 38px;
+}
+
+.payment-result h2 {
+  margin-bottom: 8px;
+}
+
+.payment-result p {
+  margin: 0 0 8px;
+  color: #475569;
+}
+
+.payment-details {
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: var(--teal);
+  color: white;
+  font-weight: 600;
+}
+
+.payment-details:hover {
+  background: var(--teal-dark);
+  text-decoration: none;
 }
