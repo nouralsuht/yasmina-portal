@@ -21,6 +21,25 @@ body {
   background: linear-gradient(155deg, #d8f3ee, transparent 32rem);
 }
 
+body:has(.manager-badge) {
+  --teal: #23658a;
+  --teal-dark: #194d6c;
+  background: linear-gradient(155deg, #d6eaf7, transparent 32rem);
+}
+
+#app > h1:has(.manager-badge) {
+  flex-wrap: wrap;
+}
+
+.manager-badge {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  background: var(--teal);
+}
+
 #app {
   max-width: 1200px;
   margin: 0 auto;

@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
+import { currentUser } from "./auth.js";
 import { getPolicy, refreshPolicyPayment } from "./api.js";
 
 const route = useRoute();
@@ -72,6 +73,13 @@ onMounted(loadPolicy);
         Contents value: {{ policy.contents_cost }} SAR
       </p>
 
+      <div
+        v-if="!loading && currentUser?.role === 'agent' && policy.status === 'awaiting_payment' && policy.payment_link"
+        class="payment-action"
+      >
+        <a :href="policy.payment_link" referrerpolicy="no-referrer">Complete Payment</a>
+      </div>
+
       <section  class="policy-group"
         v-for="group in [
           { title: 'Customer details', fields: policy.personal_details },
@@ -106,6 +114,25 @@ onMounted(loadPolicy);
   </section>
 </template>
 <style scoped>
+.payment-action {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+}
+
+.payment-action a {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--teal);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.payment-action a:hover {
+  background: var(--teal-dark);
+}
+
 .policy-fields > div {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) 2fr;

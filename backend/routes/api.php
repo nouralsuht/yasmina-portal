@@ -15,12 +15,11 @@ Route::get('/user', function (Request $request) {
 
 Route::post('login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-Route::get('/property/prices', [PropertyPriceController::class, 'index'])
-    ->middleware('auth:sanctum');
-Route::get('/property/address-from-short', [PropertyAddressController::class, 'show'])
-    ->middleware('auth:sanctum');
-Route::post('/policies', [PolicyController::class, 'store'])
-    ->middleware('auth:sanctum');
+Route::middleware(['auth:sanctum', 'can:issue-policies'])->group(function () {
+    Route::get('/property/prices', [PropertyPriceController::class, 'index']);
+    Route::get('/property/address-from-short', [PropertyAddressController::class, 'show']);
+    Route::post('/policies', [PolicyController::class, 'store']);
+});
 Route::post('/policies/{yasminaPolicyId}/refresh-payment', [PolicyController::class, 'refreshPayment'])
     ->whereNumber('yasminaPolicyId')
     ->middleware('auth:sanctum');

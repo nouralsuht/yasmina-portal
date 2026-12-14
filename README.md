@@ -107,7 +107,7 @@ After setup, run this from the backend directory:
 php artisan test
 ~~~
 
-The eight portal feature tests use `Http::fake()` and the dedicated MySQL test database. They cover token reuse, price ordering, policy storage, validation errors, upstream failures, signed-out requests, policy ownership and manager-only reporting. They do not need live staging credentials.
+The nine portal feature tests use `Http::fake()` and the dedicated MySQL test database. They cover token reuse, price ordering, policy storage, validation errors, upstream failures, signed-out requests, policy ownership, agent-only quoting and issuance, and manager-only reporting. They do not need live staging credentials.
 
 GitHub Actions starts a temporary MySQL 8 service and runs the Laravel tests and the Vue production build on pushes and pull requests.
 

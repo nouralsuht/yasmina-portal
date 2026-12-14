@@ -18,7 +18,12 @@ class PolicyResource extends JsonResource
             'id' => $this->id,
             'price' => $this->price,
             'status' => $this->status,
-            'payment_link' => $this->payment_link,
+            'payment_link' => $this->when(
+                $this->status === 'awaiting_payment'
+                && $request->user()->role === 'agent'
+                && (int) $this->agent_id === (int) $request->user()->id,
+                $this->payment_link
+            ),
             'agent_id' => $this->agent_id,
             'customer_name' => $this->customer_name,
             'insurance_provider' => $this->insurance_provider,

@@ -16,12 +16,13 @@ const router = createRouter({
     history: createWebHistory(),
     scrollBehavior: (to, from, savedPosition) => savedPosition || { top: 0 },
     routes: [
-        { path: '/', component: PropertyPrices },
+        { path: '/', component: PropertyPrices, meta: { agentOnly: true } },
         { path: '/payment/return', component: PaymentReturn },
         { path: '/policies', component: Policies },
         {
             path: '/policies/create',
             component: PolicyForm,
+            meta: { agentOnly: true },
             beforeEnter: () => {
                 const quote = getQuote()
                 if (!quote?.offer) return '/'
@@ -52,7 +53,8 @@ router.beforeEach(async (to) => {
     }
   }
 
-  if (to.meta.managerOnly && user.role !== 'manager') {
+  if ((to.meta.managerOnly && user.role !== 'manager') ||
+      (to.meta.agentOnly && user.role !== 'agent')) {
     return '/policies'
   }
 

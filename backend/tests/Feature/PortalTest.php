@@ -26,6 +26,16 @@ class PortalTest extends TestCase
         ]);
     }
 
+    public function test_manager_cannot_compare_prices_lookup_addresses_or_issue_policies(): void
+    {
+        $this->loginAs('manager');
+
+        $this->getJson('/api/property/prices?property_cost=100000')->assertForbidden();
+        $this->getJson('/api/property/address-from-short')->assertForbidden();
+        $this->postJson('/api/policies')->assertForbidden();
+        Http::assertNothingSent();
+    }
+
     public function test_two_price_requests_use_one_token(): void
     {
         $this->loginAs('agent');
@@ -112,7 +122,8 @@ class PortalTest extends TestCase
     public function test_only_the_owner_and_manager_can_view_and_refresh_a_policy(): void
     {
         $owner = $this->loginAs('agent');
-        $this->fakePolicyResponse(201, ['id' => 501, 'price' => 150]);
+        $link = 'https://yasmina.test/pay/501';
+        $this->fakePolicyResponse(201, ['id' => 501, 'price' => 150, 'payment_link' => $link]);
         Http::fake([
             'yasmina.test/api/v1/property/policies/501' => Http::response(['data' => ['status' => 1]]),
         ]);
@@ -122,13 +133,18 @@ class PortalTest extends TestCase
         $details = "/api/policies/{$policy->id}";
         $refresh = "/api/policies/{$policy->yasmina_policy_id}/refresh-payment";
 
+        $this->loginAs('manager');
+        $this->getJson($details)->assertOk()->assertJsonMissingPath('data.payment_link');
+
         $this->loginAs('agent'); // A different agent.
         $this->getJson($details)->assertForbidden();
         $this->postJson($refresh)->assertForbidden();
 
         $this->actingAs($owner, 'sanctum');
-        $this->getJson($details)->assertOk();
-        $this->postJson($refresh)->assertOk()->assertJsonPath('data.status', 'paid');
+        $this->getJson($details)->assertOk()->assertJsonPath('data.payment_link', $link);
+        $this->postJson($refresh)->assertOk()->assertJsonPath('data.status', 'paid')
+            ->assertJsonMissingPath('data.payment_link');
+        $this->getJson($details)->assertOk()->assertJsonMissingPath('data.payment_link');
 
         $this->loginAs('manager');
         $this->getJson($details)->assertOk()->assertJsonPath('data.id', $policy->id);

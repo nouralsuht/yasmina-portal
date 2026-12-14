@@ -29,10 +29,13 @@ async function handleLogout() {
 </script>
 
 <template>
-  <h1 v-if="currentUser">Welcome, {{ currentUser.name }}</h1>
+  <h1 v-if="currentUser">
+    Welcome, {{ currentUser.name }}
+    <span v-if="currentUser.role === 'manager'" class="manager-badge">Manager</span>
+  </h1>
 
   <nav v-if="currentUser" aria-label="Portal navigation" class="portal-nav">
-    <RouterLink to="/">Compare prices</RouterLink>
+    <RouterLink v-if="currentUser.role === 'agent'" to="/">Compare prices</RouterLink>
     <RouterLink to="/policies">Policies</RouterLink>
     <RouterLink v-if="currentUser.role === 'manager'" to="/reports">
       Reports
